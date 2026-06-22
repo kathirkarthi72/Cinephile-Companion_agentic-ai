@@ -1,5 +1,6 @@
 import streamlit as st
 import os
+import re
 from crewai import Agent, Task, Crew, Process, LLM
 from crewai.tasks.task_output import TaskOutput
 
@@ -216,7 +217,7 @@ header[data-testid="stHeader"] {
 /* Feature grid */
 .feature-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 10px;
     margin-bottom: 36px;
 }
@@ -281,7 +282,7 @@ header[data-testid="stHeader"] {
 <div class="cc-brand">
     <span class="logo">🎬</span>
     <span class="brand">Cinephile Companion</span>
-    <span class="tagline">Powered by Google Gemini · 6 AI Agents · Real-time Web Search</span>
+    <span class="tagline">Powered by Google Gemini · 4 AI Agents · Real-time Web Search</span>
 </div>
 """, unsafe_allow_html=True)
 
@@ -324,8 +325,6 @@ with st.sidebar:
         for icon, title, desc in [
             ("🎞️", "Top 3 Movie Picks",   "Deep-searched matches for your exact cinematic DNA."),
             ("📡", "Where to Stream",      "Live OTT: Netflix, Prime, Hotstar, Zee5, SonyLIV & more."),
-            ("🎟️", "Now in Theatres",      "Real-time check at PVR, INOX, Cinepolis & BookMyShow."),
-            ("🔭", "Coming Soon",          "Upcoming releases in the next 6 months matching your vibe."),
             ("🎬", "Pre-Show Playlist",    "Curated YouTube clips to set the mood before the film."),
             ("🧬", "Cinematic DNA",        "Structural decode: pacing, tropes, tone & thematic beats."),
         ]
@@ -337,7 +336,7 @@ with st.sidebar:
     st.markdown("<br>", unsafe_allow_html=True)
 
     # ── Meet the agents ──
-    with st.expander("🤖 Meet the 6 AI Agents"):
+    with st.expander("🤖 Meet the 4 AI Agents"):
         agents_html = "".join([
             f"""<div class="agent-row">
                   <span class="agent-icon">{icon}</span>
@@ -348,12 +347,10 @@ with st.sidebar:
                   </div>
                 </div>"""
             for icon, name, model, desc in [
-                ("🧬", "Taste Profiler",           "Gemini 3.5 Flash",      "Decodes your prompt into a precise Cinematic DNA. Every other agent builds on this."),
-                ("🔍", "Deep Film Hunter",          "Gemini 3.5 Flash",      "Matches DNA to top 3 real-world films via deep web search."),
-                ("📡", "Availability Tracker",      "Gemini 3.1 Flash-Lite", "Checks live OTT data — subscription, rental, or free."),
-                ("🎬", "Pre-Show Curator",          "Gemini 3.1 Flash-Lite", "Builds a YouTube playlist to set the mood before the film."),
-                ("🔭", "Upcoming Films Scout",      "Gemini 3.5 Flash",      "Surfaces upcoming releases (Confirmed / Rumoured / Festival)."),
-                ("🎟️", "Theatre Now Playing Scout", "Gemini 3.1 Flash-Lite", "Verifies if your picks are currently in active theatrical run."),
+                ("🧬", "Taste Profiler",      "Gemini 3.5 Flash",      "Decodes your prompt into a precise Cinematic DNA. Every other agent builds on this."),
+                ("🔍", "Deep Film Hunter",     "Gemini 3.5 Flash",      "Matches DNA to top 3 real-world films via deep web search."),
+                ("📡", "Availability Tracker", "Gemini 3.1 Flash-Lite", "Checks live OTT data — subscription, rental, or free."),
+                ("🎬", "Pre-Show Curator",     "Gemini 3.1 Flash-Lite", "Builds a YouTube playlist to set the mood before the film."),
             ]
         ])
         st.markdown(agents_html, unsafe_allow_html=True)
@@ -379,12 +376,10 @@ with st.sidebar:
 if not gemini_api_key:
 
     features = [
-        ("🎞️", "Top 3 Picks",       "Deep-matched to your cinematic DNA"),
-        ("📡", "Live Streaming",     "Netflix · Prime · Hotstar & more"),
-        ("🎟️", "Theatre Check",      "PVR · INOX · Cinepolis showtimes"),
-        ("🔭", "Coming Soon",        "6-month release radar"),
-        ("🎬", "Pre-Show Playlist",  "YouTube clips to set the mood"),
-        ("🧬", "Cinematic DNA",      "Pacing · tone · tropes decoded"),
+        ("🎞️", "Top 3 Picks",      "Deep-matched to your cinematic DNA"),
+        ("📡", "Live Streaming",    "Netflix · Prime · Hotstar & more"),
+        ("🎬", "Pre-Show Playlist", "YouTube clips to set the mood"),
+        ("🧬", "Cinematic DNA",     "Pacing · tone · tropes decoded"),
     ]
     feat_cards = "".join(
         f'<div class="feat-card"><div class="feat-icon">{icon}</div>'
@@ -399,12 +394,12 @@ if not gemini_api_key:
         <h1 class="landing-title">Cinephile Companion</h1>
         <div class="landing-badge-row">
             <span class="badge-inoffice">InOffice</span>
-            <span class="badge-powered">Powered by Google Gemini · 6 AI Agents · Real-time Web Search</span>
+            <span class="badge-powered">Powered by Google Gemini · 4 AI Agents · Real-time Web Search</span>
         </div>
         <p class="landing-desc">
             Tell us your <strong>movie vibe</strong> — abstract, niche, or hyper-specific — and a crew of
-            <strong>6 specialised AI agents</strong> will research your complete movie night in real-time:
-            from top matches and streaming links to upcoming releases and a curated pre-show playlist.
+            <strong>4 specialised AI agents</strong> will research your complete movie night in real-time:
+            from top matches and streaming links to a curated pre-show playlist.
         </p>
         <div class="feature-grid">{feat_cards}</div>
     </div>
@@ -465,9 +460,9 @@ if not st.session_state.chat_history:
             """
             Hey there, Cinephile! 👋
 
-            Tell me your **movie vibe** — as abstract, niche, or specific as you like — and my crew of **6 AI agents** will research and package your complete movie night:
+            Tell me your **movie vibe** — as abstract, niche, or specific as you like — and my crew of **4 AI agents** will research and package your complete movie night:
 
-            `🎞️ Top 3 matches` &nbsp;·&nbsp; `📡 Where to stream` &nbsp;·&nbsp; `🎟️ Theatre check` &nbsp;·&nbsp; `🔭 Coming soon` &nbsp;·&nbsp; `🎬 Pre-show playlist`
+            `🎞️ Top 3 matches` &nbsp;·&nbsp; `📡 Where to stream` &nbsp;·&nbsp; `🎬 Pre-show playlist`
 
             ---
             *Tip: the more specific your vibe, the better the picks. Try something like:*
@@ -487,6 +482,17 @@ for msg in st.session_state.chat_history:
 user_vibe = st.chat_input("Describe your movie vibe…")
 
 if user_vibe:
+    # Extract requested movie count from the prompt (default 3, clamp 1-10)
+    _num_match = re.search(
+        r'\b(\d+)\s*(?:movies?|films?|picks?|recommendations?|titles?|results?)'
+        r'|(?:top|best|give\s+me|show\s+me|find)\s+(\d+)\b',
+        user_vibe, re.IGNORECASE
+    )
+    if _num_match:
+        movie_count = max(1, min(int(_num_match.group(1) or _num_match.group(2)), 10))
+    else:
+        movie_count = 3
+
     # Show the user message immediately
     with st.chat_message("user", avatar="🧑"):
         st.markdown(user_vibe)
@@ -497,19 +503,19 @@ if user_vibe:
 
         # ── Pipeline tracker ──
         PIPELINE = [
-            ("🧬", "Taste Profiler",           "Breaking down your cinematic DNA..."),
-            ("🔍", "Deep Film Hunter",          "Hunting top 3 matching movies from the web..."),
-            ("📡", "Availability Tracker",      "Checking live streaming platforms in India..."),
-            ("🎬", "Pre-Show Curator",          "Building your YouTube pre-show playlist..."),
-            ("🔭", "Upcoming Films Scout",      "Scanning upcoming releases that match your vibe..."),
-            ("🎟️", "Theatre Now Playing Scout", "Checking if your picks are running in theatres..."),
+            ("🧬", "Taste Profiler",      "Breaking down your cinematic DNA..."),
+            ("🔍", "Deep Film Hunter",     f"Hunting top {movie_count} matching movies from the web..."),
+            ("📡", "Availability Tracker", "Checking live streaming platforms in India..."),
+            ("🎬", "Pre-Show Curator",     "Building your YouTube pre-show playlist..."),
         ]
         TOTAL = len(PIPELINE)
 
         st.markdown("**🔄 Agent Pipeline**")
         progress_bar = st.progress(0, text="Starting crew...")
         step_slots   = [st.empty() for _ in PIPELINE]
+        spinner_slot = st.empty()
         task_counter = [0]
+        agent_outputs = []   # list of (icon, agent_name, raw_output)
 
         def _render_row(idx: int, state: str) -> None:
             icon, name, desc = PIPELINE[idx]
@@ -533,25 +539,47 @@ if user_vibe:
                     unsafe_allow_html=True
                 )
 
+        def _show_spinner(agent_name: str) -> None:
+            spinner_slot.markdown(
+                f"<div style='display:flex;align-items:center;gap:10px;"
+                f"padding:10px 4px;border-top:1px solid #21262d;margin-top:4px;'>"
+                f"<span style='font-size:1.1rem;display:inline-block;"
+                f"animation:spin 1s linear infinite;'>⚙️</span>"
+                f"<span style='color:#F4C430;font-size:0.8rem;'>"
+                f"<em>{agent_name} is working…</em></span>"
+                f"</div>"
+                f"<style>@keyframes spin{{from{{transform:rotate(0deg)}}"
+                f"to{{transform:rotate(360deg)}}}}</style>",
+                unsafe_allow_html=True
+            )
+
         for i in range(TOTAL):
             _render_row(i, "pending")
         _render_row(0, "running")
+        _show_spinner(PIPELINE[0][1])
         progress_bar.progress(0, text=f"Agent 1/{TOTAL} — {PIPELINE[0][1]} is working...")
 
         def on_task_complete(task_output: TaskOutput) -> None:
             idx = task_counter[0]
+            icon, name, _ = PIPELINE[idx]
+            agent_outputs.append((icon, name, task_output.raw))
             _render_row(idx, "done")
             task_counter[0] += 1
             nxt = task_counter[0]
             pct = int((nxt / TOTAL) * 100)
             if nxt < TOTAL:
                 _render_row(nxt, "running")
+                _show_spinner(PIPELINE[nxt][1])
                 progress_bar.progress(
                     pct,
                     text=f"Agent {nxt + 1}/{TOTAL} — {PIPELINE[nxt][1]} is working..."
                 )
             else:
+                spinner_slot.empty()
                 progress_bar.progress(100, text="All agents done ✅")
+
+        # ── Slot to render per-agent output expanders once collected ──
+        agent_outputs_slot = st.container()
 
         st.divider()
 
@@ -592,33 +620,6 @@ if user_vibe:
             backstory="You find high-energy trailers, clips, or legendary regional comedy clips for the pre-show wait.",
             verbose=True, llm=utility_worker_llm
         )
-        upcoming_films_scout = Agent(
-            role="Upcoming Films Scout & Release Radar",
-            goal=(
-                "Discover upcoming and recently announced movies that match the user's cinematic DNA, "
-                "covering theatrical releases, OTT premieres, and festival selections expected in the next 6 months."
-            ),
-            backstory=(
-                "You are a relentless industry insider who monitors Variety, Deadline, and IMDb's upcoming section. "
-                "Given a cinematic DNA profile, you surface pre-release and announced films carrying the same "
-                "thematic energy, noting release windows, platforms, and why each title matches the vibe."
-            ),
-            verbose=True, llm=agentic_brain_llm
-        )
-        theatre_scout = Agent(
-            role="Theatre Now Playing Scout",
-            goal=(
-                "Check whether any of the top 3 recommended films are currently in active theatrical run "
-                "across Indian cities. Report only confirmed screenings — never guess or invent data."
-            ),
-            backstory=(
-                "You are a real-time box office tracker for India's multiplex ecosystem. "
-                "You search BookMyShow, PVR Cinemas, INOX, and Cinepolis to verify live showtimes. "
-                "Your job is purely factual: if a film is confirmed in theatres, report its chains, cities, "
-                "and showtime slots. If it is not, say so clearly. Never surface films that aren't confirmed."
-            ),
-            verbose=True, llm=utility_worker_llm
-        )
 
         # ── Tasks ──
         task_profile_taste = Task(
@@ -627,58 +628,51 @@ if user_vibe:
             agent=taste_profiler, callback=on_task_complete
         )
         task_search_films = Task(
-            description=f"Using the cinematic DNA profile, search the web to find the top 3 movies that embody: '{user_vibe}'.",
-            expected_output="A structured report listing the top 3 matching movies with justifications.",
+            description=f"Using the cinematic DNA profile, search the web to find the top {movie_count} movies that embody: '{user_vibe}'.",
+            expected_output=(
+                f"For each of the {movie_count} recommended movies, provide: Title, Year, Language, Country, "
+                "Director, Main Cast (up to 3 names), Genre tags, Runtime, IMDb/Letterboxd rating, "
+                "a 2-3 sentence plot synopsis, and a concise explanation of why it matches the user's vibe."
+            ),
             agent=deep_searcher, callback=on_task_complete
         )
         task_track_availability = Task(
-            description="Take the top 3 movies identified by the Deep Searcher and find their current streaming availability in India (Netflix, Prime Video, Hotstar, Zee5, etc).",
-            expected_output="A clean list matching each movie with verified streaming platforms.",
+            description=f"Take the top {movie_count} movies identified by the Deep Searcher and find their current streaming availability in India (Netflix, Prime Video, Hotstar, Zee5, etc).",
+            expected_output=(
+                f"For each of the {movie_count} movies: the streaming platform(s) available in India, "
+                "the access type (subscription / rental / free), and a direct platform URL if available."
+            ),
             agent=availability_tracker, callback=on_task_complete
         )
         task_curate_preshow = Task(
-            description="Based on the final movie selections, search for 3-4 high-quality YouTube videos (trailers, interviews, classic comedy sets) to create a pre-show playlist.",
-            expected_output="A beautiful final markdown compilation with recommendations, streaming paths, and playlist links.",
+            description=f"Based on the final {movie_count} movie selections, search for 3-4 high-quality YouTube videos (trailers, interviews, classic comedy sets) to create a pre-show playlist.",
+            expected_output=(
+                "A complete, richly formatted markdown report structured as follows:\n\n"
+                "## 🎬 Your Movie Night Picks\n\n"
+                f"For each of the {movie_count} movies, render a section like:\n\n"
+                "### 🎥 [Movie Title] (Year)\n"
+                "| Field | Details |\n"
+                "|---|---|\n"
+                "| **Language / Country** | ... |\n"
+                "| **Director** | ... |\n"
+                "| **Cast** | ... |\n"
+                "| **Genre** | ... |\n"
+                "| **Runtime** | ... |\n"
+                "| **Rating** | ... |\n\n"
+                "**Synopsis:** 2-3 sentence plot summary.\n\n"
+                "**Why it matches your vibe:** one concise paragraph.\n\n"
+                "**📡 Where to Watch (India):** Platform name · Access type (e.g. Netflix · Subscription)\n\n"
+                "---\n\n"
+                "After all movie sections, add:\n\n"
+                "## 🍿 Pre-Show Playlist\n"
+                "A numbered list of 3-4 YouTube entries, each with: title, video URL, and one line on why it sets the mood."
+            ),
             agent=pre_show_curator, callback=on_task_complete
         )
-        task_scout_upcoming = Task(
-            description=(
-                f"Using the cinematic DNA profile and the genre/thematic context of '{user_vibe}', "
-                "search the web for 3-5 upcoming or recently announced movies (releasing within the next 6 months) "
-                "that carry the same energy. Cover all languages — Hollywood, Bollywood, Kollywood, etc. "
-                "For each title include: title, director, expected release window, release platform, "
-                "and a one-line reason it matches the vibe. "
-                "Mark entries as 'Confirmed', 'Rumoured', or 'Festival Selection'."
-            ),
-            expected_output=(
-                "A clean markdown section titled '🔭 Coming Soon — Your Watchlist Pipeline' listing 3-5 upcoming "
-                "films with release window, platform, and vibe-match justification for each."
-            ),
-            agent=upcoming_films_scout, callback=on_task_complete
-        )
-        task_scout_theatres = Task(
-            description=(
-                f"Check whether any of the top 3 recommended films are currently in active theatrical run "
-                f"across Indian cities. Search BookMyShow, PVR, INOX, and Cinepolis for live showtimes. "
-                f"ONLY report films that are confirmed to be currently screening — do not invent or assume. "
-                f"For each confirmed film report: theatre chains, top cities with active shows, "
-                f"available showtime slots (morning/afternoon/evening/night), and a booking link if found. "
-                f"If none of the recommended films are currently in theatres, clearly state that."
-            ),
-            expected_output=(
-                "A markdown section titled '🎟️ Now Playing in Theatres'. "
-                "List only films confirmed to be currently screening with their chains, cities, and showtimes. "
-                "If none are playing, clearly state: 'None of the recommended films are currently in theatrical run in India.'"
-            ),
-            agent=theatre_scout, callback=on_task_complete
-        )
-
         # ── Assemble & run ──
         web_crew = Crew(
-            agents=[taste_profiler, deep_searcher, availability_tracker,
-                    pre_show_curator, upcoming_films_scout, theatre_scout],
-            tasks=[task_profile_taste, task_search_films, task_track_availability,
-                   task_curate_preshow, task_scout_upcoming, task_scout_theatres],
+            agents=[taste_profiler, deep_searcher, availability_tracker, pre_show_curator],
+            tasks=[task_profile_taste, task_search_films, task_track_availability, task_curate_preshow],
             process=Process.sequential,
             verbose=True
         )
@@ -686,7 +680,14 @@ if user_vibe:
         final_report = web_crew.kickoff()
         report_text  = str(final_report)
 
-        st.divider()
+        # ── Per-agent collapsible outputs ──
+        with agent_outputs_slot:
+            if agent_outputs:
+                st.markdown("**🤖 Agent Insights** — *expand to see each agent's analysis*")
+                for icon, name, raw in agent_outputs:
+                    with st.expander(f"{icon} {name} — Final Answer", expanded=False):
+                        st.markdown(raw)
+
         st.markdown(report_text)
 
     # Persist only the clean report in history (not the pipeline tracker)
